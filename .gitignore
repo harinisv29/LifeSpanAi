@@ -1,7 +1,12 @@
 venv/
 .venv/
+Lib/
+Scripts/
+Include/
 __pycache__/
 *.pyc
+*.pyo
+.env
 
 # Generated ML artifacts (recreated by `python train.py`)
 models/*.pt
@@ -11,3 +16,8 @@ data/*.csv
 # Generated result snapshots and PDF reports
 reports/*.json
 reports/pdf_reports/*.pdf
+
+# OS / editor
+.DS_Store
+.vscode/
+*.egg-info/
