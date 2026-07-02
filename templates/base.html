@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}LifeSpan Predictor AI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-icon">&#129505;</span>
+        LifeSpan Predictor AI
+        <span class="brand-tagline">Explainable Survival Prediction</span>
+      </a>
+    </div>
+  </nav>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="disclaimer-footer">
+    {% block footer %}Trained on synthetic data for demonstration only. Not a validated clinical tool.{% endblock %}
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

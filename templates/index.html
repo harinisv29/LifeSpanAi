@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}LifeSpan Predictor AI{% endblock %}
+
+{% block content %}
+  <section class="hero fade-in">
+    <h1>Predict kidney transplant survival, explainably</h1>
+  </section>
+
+  {% if error %}
+  <div class="banner banner-error">&#9888; {{ error }}</div>
+  {% endif %}
+  <div class="banner banner-error" id="error-banner" style="display:none;"></div>
+
+  <div class="card upload-card fade-in">
+    <h2>Upload Patient Report</h2>
+
+    <form id="predict-form">
+      <div class="dropzone" id="dropzone">
+        <div class="dropzone-icon">&#128193;</div>
+        <p class="dropzone-title">Drag &amp; drop a patient report PDF here</p>
+        <p class="dropzone-hint">or click to browse &mdash; .pdf, up to 10MB</p>
+      </div>
+      <input type="file" id="file-input" />
+
+      <div class="file-info" id="file-info">
+        <span id="file-name"></span>
+        <button type="button" class="file-remove" id="file-remove">Remove</button>
+      </div>
+
+      <div class="upload-actions">
+        <button type="submit" class="btn btn-primary btn-block" id="predict-btn" disabled>
+          Predict Survival
+        </button>
+      </div>
+    </form>
+
+    <p class="hint">
+      New here? Download a sample report to see the expected layout, then drag it back in:
+      <a href="{{ url_for('static', filename='sample_patient_report.pdf') }}">sample_patient_report.pdf</a>
+    </p>
+  </div>
+
+  <div class="card fade-in">
+    <h3>Expected Fields</h3>
+    <p class="hint">OCR scans the report for these labels. Fields it can't find default to a typical clinical value automatically.</p>
+    <table class="reference-table">
+      <thead><tr><th>Field</th><th>Unit / Values</th><th>Range</th></tr></thead>
+      <tbody>
+        {% for key in feature_order %}
+        {% set spec = feature_specs[key] %}
+        <tr>
+          <td>{{ spec.label }}</td>
+          <td>{{ spec.unit }}</td>
+          <td>{{ spec.min }} - {{ spec.max }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+{% endblock %}
+
+{% block footer %}LifeSpan Predictor AI is a research/educational demo, not a certified medical device.{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% endblock %}

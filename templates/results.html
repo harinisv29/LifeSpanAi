@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Results - LifeSpan Predictor AI{% endblock %}
+
+{% block head %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+  {% set risk_class = {'Low Risk': 'risk-card--low', 'Moderate Risk': 'risk-card--moderate', 'High Risk': 'risk-card--high'} %}
+
+  <div class="results-heading fade-in">
+    <h2>Survival Prediction Results</h2>
+    <span class="muted">Generated {{ result.created_at }} &bull; Model concordance index: {{ result.concordance_index }}</span>
+  </div>
+
+  <div class="top-grid fade-in">
+    <div class="card risk-card {{ risk_class[result.risk_level] }}">
+      <span class="risk-label">Overall Risk Level</span>
+      <span class="risk-value">{{ result.risk_level }}</span>
+      <span class="risk-detail">5-year survival probability: {{ "%.1f"|format(result.survival['5_year'] * 100) }}%</span>
+    </div>
+
+    <div class="card">
+      <h3>Survival Probabilities</h3>
+      <div class="survival-grid">
+        <div class="survival-metric">
+          <div class="value">{{ "%.1f"|format(result.survival['1_year'] * 100) }}%</div>
+          <div class="label">1-Year</div>
+        </div>
+        <div class="survival-metric">
+          <div class="value">{{ "%.1f"|format(result.survival['5_year'] * 100) }}%</div>
+          <div class="label">5-Year</div>
+        </div>
+        <div class="survival-metric">
+          <div class="value">{{ "%.1f"|format(result.survival['10_year'] * 100) }}%</div>
+          <div class="label">10-Year</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card fade-in">
+    <h3>Patient Data Used for This Prediction</h3>
+    <p class="hint">Fields marked "Default" weren't found in the uploaded report and were filled in with a typical clinical value instead of your patient's actual data.</p>
+    <table class="reference-table">
+      <thead><tr><th>Field</th><th>Value Used</th><th>Source</th></tr></thead>
+      <tbody>
+        {% for feature in result.patient_features %}
+        <tr>
+          <td>{{ feature.label }}</td>
+          <td>{{ feature.value }} {{ feature.unit if feature.unit and not feature.unit[0].isdigit() }}</td>
+          <td>
+            {% if feature.found %}
+            <span class="source-badge source-badge--detected">Detected</span>
+            {% else %}
+            <span class="source-badge source-badge--default">Default</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card chart-card fade-in">
+    <h3>Survival Curve</h3>
+    <canvas id="survival-chart" height="90"></canvas>
+  </div>
+
+  <div class="card chart-card fade-in">
+    <h3>Feature Contributions (SHAP)</h3>
+    <p class="hint">Positive bars increase predicted risk; negative bars decrease it.</p>
+    <canvas id="shap-chart" height="120"></canvas>
+  </div>
+
+  <div class="card fade-in">
+    <h3>&#129658; Doctor-Level Explanation</h3>
+    <p>{{ result.llm_report.doctor_report }}</p>
+  </div>
+
+  <div class="card fade-in">
+    <h3>&#128172; Patient-Friendly Explanation</h3>
+    <p>{{ result.llm_report.patient_report }}</p>
+  </div>
+
+  <div class="card fade-in">
+    <h3>Risk Summary</h3>
+    <p>{{ result.llm_report.risk_summary }}</p>
+  </div>
+
+  <div class="action-buttons fade-in">
+    <a href="{{ url_for('download', result_id=result.result_id) }}" class="btn btn-primary">&#11015; Download PDF Report</a>
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">Predict Another Patient</a>
+  </div>
+{% endblock %}
+
+{% block footer %}LifeSpan Predictor AI is trained on synthetic data for demonstration purposes only and is not a validated clinical tool.{% endblock %}
+
+{% block scripts %}
+  <script id="chart-data" type="application/json">
+    {{ {"curve": result.survival.curve, "shap": result.shap, "risk_level": result.risk_level} | tojson }}
+  </script>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% endblock %}

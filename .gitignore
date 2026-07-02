@@ -1,0 +1,13 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Generated ML artifacts (recreated by `python train.py`)
+models/*.pt
+models/*.pkl
+data/*.csv
+
+# Generated result snapshots and PDF reports
+reports/*.json
+reports/pdf_reports/*.pdf
